@@ -46,7 +46,7 @@ class SessionTests(unittest.TestCase):
 
     def test_cli_reports_reboot_requirement(self):
         with patch("spaced_welcome.installer.is_live_session", return_value=True), patch(
-            "builtins.print"
-        ) as output:
+            "spaced_welcome.cli.is_online", return_value=True
+        ), patch("builtins.print") as output:
             self.assertEqual(main(["--install", "suggested", "--events"]), 2)
             self.assertIn("restart", output.call_args.args[0])

@@ -22,7 +22,11 @@ from .about import COMMUNITY_LINKS, HELP_URL, HOMEPAGE_LABEL, HOMEPAGE_URL, disp
 from .catalog import App, CatalogError, load_catalog
 from .help import BAZAAR_APP_ID, GUIDES, SUGGESTIONS, AppSuggestion, bazaar_command
 from .progress import ProgressModel
+from .network import OFFLINE_MESSAGE, is_online, network_settings_command
 from .session import REBOOT_MESSAGE, is_live_session
+
+# spaced-welcome-install exits with this code when there is no internet.
+OFFLINE_EXIT = 3
 
 
 CSS = b"""
@@ -114,6 +118,7 @@ class AppRow(Gtk.Box):
         self.pack_start(self.install_button, False, False, 0)
 
     def set_installed(self, installed: bool) -> None:
+        self.installed = installed
         self.install_button.set_label("Open" if installed else "Install")
         self.install_button.set_tooltip_text(
             f"Open {self.app.name}" if installed else f"Install only {self.app.name}"
@@ -207,6 +212,10 @@ class WelcomeWindow(Gtk.Window):
 
         setup_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         self.pages.add_titled(setup_page, "setup", "Set Up")
+        # None = still checking, True/False = the last answer. Installs are
+        # refused only on a definite False; the installer re-checks anyway.
+        self.online: bool | None = None
+        setup_page.pack_start(self._build_offline_banner(), False, False, 0)
 
         actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self.suggested_button = self._choice(
@@ -292,6 +301,61 @@ class WelcomeWindow(Gtk.Window):
 
         self.connect("delete-event", self._on_delete)
         self.connect("destroy", self._on_destroy)
+        self._check_network()
+
+    def _build_offline_banner(self) -> Gtk.Widget:
+        """Shown instead of failing every app when there is no internet."""
+        self.offline_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self.offline_box.get_style_context().add_class("offline-banner")
+        self.offline_box.set_margin_bottom(12)
+        icon = Gtk.Image.new_from_icon_name("network-offline", Gtk.IconSize.DIALOG)
+        self.offline_box.pack_start(icon, False, False, 0)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        heading = Gtk.Label(label="You are offline", xalign=0)
+        heading.get_style_context().add_class("choice-title")
+        text.pack_start(heading, False, False, 0)
+        self.offline_label = Gtk.Label(label=OFFLINE_MESSAGE, xalign=0)
+        self.offline_label.set_line_wrap(True)
+        text.pack_start(self.offline_label, False, False, 0)
+        self.offline_box.pack_start(text, True, True, 0)
+        self.network_settings_button = Gtk.Button(label="Network settings")
+        self.network_settings_button.set_valign(Gtk.Align.CENTER)
+        self.network_settings_button.connect("clicked", self._open_network_settings)
+        self.network_settings_button.set_sensitive(network_settings_command() is not None)
+        self.offline_box.pack_start(self.network_settings_button, False, False, 0)
+        self.retry_button = Gtk.Button(label="Try again")
+        self.retry_button.set_valign(Gtk.Align.CENTER)
+        self.retry_button.connect("clicked", lambda _button: self._check_network())
+        self.offline_box.pack_start(self.retry_button, False, False, 0)
+        # Like the Bazaar card: only set_visible() decides, not show_all().
+        self.offline_box.show_all()
+        self.offline_box.set_visible(False)
+        self.offline_box.set_no_show_all(True)
+        return self.offline_box
+
+    def _check_network(self) -> None:
+        """Ask off the GTK main loop; a slow network never freezes the window."""
+        self.status.set_text("Checking the internet connection…")
+        threading.Thread(target=lambda: GLib.idle_add(self._apply_network, is_online()), daemon=True).start()
+
+    def _apply_network(self, online: bool) -> bool:
+        self.online = online
+        self.offline_box.set_visible(not online)
+        if online:
+            self.status.set_text("Nothing else is installed until you choose.")
+        else:
+            self.status.set_text("Connect to the internet to install applications.")
+        self._set_running(self.running)
+        return False
+
+    def _open_network_settings(self, _button: Gtk.Button) -> None:
+        command = network_settings_command()
+        if command is None:
+            return
+        try:
+            subprocess.Popen(command, start_new_session=True)
+        except OSError as error:
+            self.status.set_text(f"Could not open the network settings: {error}")
 
     def _link(self, uri: str, label: str) -> Gtk.LinkButton:
         link = Gtk.LinkButton(uri=uri, label=label)
@@ -468,10 +532,12 @@ class WelcomeWindow(Gtk.Window):
 
     def _set_running(self, running: bool) -> None:
         self.running = running
-        self.suggested_button.set_sensitive(not running)
-        self.bazaar_button.set_sensitive(not running)
+        enabled = not running and self.online is not False
+        self.suggested_button.set_sensitive(enabled)
+        self.bazaar_button.set_sensitive(enabled)
         for row in self.rows.values():
-            row.install_button.set_sensitive(not running)
+            # Opening an installed app needs no internet.
+            row.install_button.set_sensitive(enabled or (not running and getattr(row, "installed", False) is True))
         if running:
             self.spinner.show()
             self.spinner.start()
@@ -484,6 +550,9 @@ class WelcomeWindow(Gtk.Window):
 
     def _start_install(self, selection: str) -> None:
         if self.running:
+            return
+        if self.online is False:
+            self._apply_network(False)
             return
         self.model = ProgressModel()
         selected = self.catalog.default_install() if selection == "suggested" else [self.catalog.get(selection)]
@@ -590,6 +659,9 @@ class WelcomeWindow(Gtk.Window):
 
     def _install_finished(self, returncode: int) -> bool:
         self._set_running(False)
+        if returncode == OFFLINE_EXIT:
+            self._apply_network(False)
+            return False
         self._refresh_help_button_labels()
         self._refresh_bazaar_button()
         for row in self.rows.values():

@@ -10,6 +10,7 @@ from typing import Any
 
 from .catalog import Catalog, CatalogError, load_catalog
 from .installer import InstallError, Installer
+from .network import is_online
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -96,6 +97,13 @@ def main(argv: list[str] | None = None) -> int:
 
         installer = Installer(catalog, callback=_event_writer(args.events))
         selected = _selection(catalog, args.install)
+        if any(not app.preinstalled for app in selected) and not is_online():
+            message = "No internet connection: connect to Wi-Fi or a network cable and run this again."
+            if args.events:
+                print(json.dumps({"event": "fatal", "message": message}, sort_keys=True), flush=True)
+            else:
+                print(f"spaced-welcome-install: {message}", file=sys.stderr)
+            return 3
         return 0 if installer.install(selected) else 1
     except (CatalogError, InstallError, OSError, ValueError) as error:
         if args.events:

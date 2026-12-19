@@ -343,5 +343,56 @@ class UiActionTests(unittest.TestCase):
         self.assertIsNone(window.pending_confirm)
 
 
+
+class OfflineUiTests(unittest.TestCase):
+    """rhY 2026-12-18: check the network before offering installs (crhy/spaced#496 follow-up)."""
+
+    def test_offline_shows_connect_prompt_not_app_list(self):
+        window = MagicMock()
+        window.running = False
+        window.online = None
+        window.rows = {"vlc": MagicMock()}
+        window._set_running = lambda running: ui.WelcomeWindow._set_running(window, running)
+        ui.WelcomeWindow._apply_network(window, False)
+        window.offline_box.set_visible.assert_called_with(True)
+        window.suggested_button.set_sensitive.assert_called_with(False)
+        window.bazaar_button.set_sensitive.assert_called_with(False)
+        window.rows["vlc"].install_button.set_sensitive.assert_called_with(False)
+        self.assertIn("internet", window.status.set_text.call_args.args[0])
+
+    def test_installed_apps_still_open_while_offline(self):
+        window = MagicMock()
+        window.online = False
+        installed, missing = MagicMock(installed=True), MagicMock(installed=False)
+        window.rows = {"bazaar": installed, "vlc": missing}
+        ui.WelcomeWindow._set_running(window, False)
+        installed.install_button.set_sensitive.assert_called_with(True)
+        missing.install_button.set_sensitive.assert_called_with(False)
+
+    def test_online_hides_prompt_and_enables_installs(self):
+        window = MagicMock()
+        window.running = False
+        window.rows = {}
+        window._set_running = lambda running: ui.WelcomeWindow._set_running(window, running)
+        ui.WelcomeWindow._apply_network(window, True)
+        window.offline_box.set_visible.assert_called_with(False)
+        window.suggested_button.set_sensitive.assert_called_with(True)
+
+    def test_install_is_refused_while_offline(self):
+        window = MagicMock()
+        window.running = False
+        window.online = False
+        with patch.object(ui.threading, "Thread") as thread:
+            ui.WelcomeWindow._start_install(window, "suggested")
+            thread.assert_not_called()
+        window._apply_network.assert_called_once_with(False)
+
+    def test_installer_reporting_offline_shows_the_prompt(self):
+        window = MagicMock()
+        window.rows = {}
+        self.assertFalse(ui.WelcomeWindow._install_finished(window, ui.OFFLINE_EXIT))
+        window._apply_network.assert_called_once_with(False)
+        window.details_expander.set_expanded.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
