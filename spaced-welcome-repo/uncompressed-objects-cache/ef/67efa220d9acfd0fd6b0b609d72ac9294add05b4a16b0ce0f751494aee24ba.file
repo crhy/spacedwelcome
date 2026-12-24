@@ -1,0 +1,7 @@
+#!/bin/sh
+export PYTHONPATH=/app/share/spacedwelcome/lib
+export SPACED_WELCOME_FLATPAK=/app/share/spacedwelcome/bin/spaced-host-flatpak
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+
+exec python3 -m spaced_welcome.cli "$@"

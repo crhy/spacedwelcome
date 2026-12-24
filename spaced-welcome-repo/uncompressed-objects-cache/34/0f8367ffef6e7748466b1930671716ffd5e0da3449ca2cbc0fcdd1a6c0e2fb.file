@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "apps": [
+    {
+      "key": "spacedbazaar",
+      "name": "SpacedBazaar",
+      "app_id": "io.github.crhy.SpacedBazaar",
+      "branch": "master",
+      "description": "Browse and install applications on Spaced Linux.",
+      "preinstalled": false,
+      "suggested": true,
+      "default_install": true,
+      "source": {
+        "type": "spaced-github"
+      }
+    },
+    {
+      "key": "spacedrgb",
+      "name": "Spaced RGB",
+      "app_id": "io.github.crhy.SpacedRGB",
+      "branch": "stable",
+      "description": "Control RGB lighting and the Lian Li cooler LCD.",
+      "preinstalled": false,
+      "suggested": true,
+      "default_install": false,
+      "source": {
+        "type": "spaced-github"
+      }
+    },
+    {
+      "key": "brave",
+      "name": "Brave Browser",
+      "app_id": "com.brave.Browser",
+      "branch": "stable",
+      "description": "A privacy-focused web browser.",
+      "preinstalled": false,
+      "suggested": true,
+      "default_install": true,
+      "source": {
+        "type": "flathub"
+      }
+    },
+    {
+      "key": "libreoffice",
+      "name": "LibreOffice",
+      "app_id": "org.libreoffice.LibreOffice",
+      "branch": "stable",
+      "description": "Writer, Calc, Impress, and the LibreOffice suite.",
+      "preinstalled": false,
+      "suggested": true,
+      "default_install": true,
+      "source": {
+        "type": "flathub"
+      }
+    },
+    {
+      "key": "voxa",
+      "name": "Voxa",
+      "app_id": "io.github.crhy.voxa",
+      "branch": "master",
+      "description": "Private voice assistant with local dictation and AI.",
+      "preinstalled": false,
+      "suggested": true,
+      "default_install": false,
+      "source": {
+        "type": "spaced-github"
+      }
+    },
+    {
+      "key": "audacious",
+      "name": "Audacious",
+      "app_id": "org.atheme.audacious",
+      "branch": "stable",
+      "description": "A lightweight music player.",
+      "preinstalled": false,
+      "suggested": true,
+      "default_install": false,
+      "source": {
+        "type": "flathub"
+      }
+    },
+    {
+      "key": "vlc",
+      "name": "VLC",
+      "app_id": "org.videolan.VLC",
+      "branch": "stable",
+      "description": "A versatile video and audio player.",
+      "preinstalled": false,
+      "suggested": true,
+      "default_install": true,
+      "source": {
+        "type": "flathub"
+      }
+    },
+    {
+      "key": "rhyciv",
+      "name": "rhYciv",
+      "app_id": "io.github.crhy.rhYciv",
+      "branch": "master",
+      "description": "Classic 2D strategy game (Civ 2) reimagined in high resolution.",
+      "preinstalled": false,
+      "suggested": true,
+      "default_install": false,
+      "source": {
+        "type": "spaced-github"
+      }
+    },
+    {
+      "key": "brutal-chess",
+      "name": "Brutal Chess",
+      "app_id": "io.github.crhy.BrutalChess",
+      "branch": "stable",
+      "description": "A classic 3D chess game packaged for Spaced Linux.",
+      "preinstalled": false,
+      "suggested": true,
+      "default_install": false,
+      "source": {
+        "type": "spaced-github"
+      }
+    },
+    {
+      "key": "cards-with-cats",
+      "name": "Cards With Cats",
+      "app_id": "io.github.crhy.CardsWithCats",
+      "branch": "master",
+      "description": "A card game created for Spaced Linux.",
+      "preinstalled": false,
+      "suggested": true,
+      "default_install": false,
+      "source": {
+        "type": "spaced-github"
+      }
+    }
+  ]
+}

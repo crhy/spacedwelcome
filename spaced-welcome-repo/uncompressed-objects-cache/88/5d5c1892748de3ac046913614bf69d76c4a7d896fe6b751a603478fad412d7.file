@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.crhy.SpacedWelcome</id>
+  <name>Spaced Linux Welcome</name>
+  <summary>Install verified applications on a new Spaced Linux system</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description>
+    <p>
+      Spaced Linux Welcome opens on the first installed-system login, launches
+      SpacedBazaar when requested, and installs suggested Flatpaks from
+      Flathub and the signed Spaced GitHub application repository.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.crhy.SpacedWelcome.desktop</launchable>
+  <url type="homepage">https://github.com/crhy/spacedwelcome</url>
+  <url type="help">https://spacedlinux.com/#help</url>
+  <developer id="io.github.crhy"><name>Spaced Linux Team</name></developer>
+  <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <image type="source">https://raw.githubusercontent.com/crhy/spacedwelcome/main/screenshots/welcome-0.1.8.png</image>
+      <caption>Suggested applications from Flathub and the signed Spaced GitHub repository</caption>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.1.24" date="2026-12-18">
+      <description><p>Welcome checks the internet connection first. When the computer is offline it says so, offers the network settings and a Try again button, and keeps installs off instead of failing every app. Installed apps still open.</p></description>
+    </release>
+    <release version="0.1.23" date="2026-11-21">
+      <description><p>In the live installer session, Welcome explains that Spaced Linux must be installed and the computer restarted before applications can be installed, instead of failing.</p></description>
+    </release>
+    <release version="0.1.22" date="2026-11-13">
+      <description><p>Highlights a lean one-click baseline of SpacedBazaar, Brave, LibreOffice, and VLC while leaving hardware-specific tools, Voxa, Audacious, and games available for individual installation.</p></description>
+    </release>
+    <release version="0.1.21" date="2026-10-30">
+      <description><p>Fixes Flatpak source registration on fresh accounts so suggested applications and SpacedBazaar can install.</p></description>
+    </release>
+    <release version="0.1.20" date="2026-10-30">
+      <description><p>Adds Spaced RGB to suggested applications, installed from the signed Spaced GitHub repository.</p></description>
+    </release>
+    <release version="0.1.19" date="2026-10-08">
+      <description><p>Buttons say Open for an application that is already installed and Install for one that is not, including SpacedBazaar. Open starts the application directly. A warning at the top explains what is missing until a browser and media player are installed.</p></description>
+    </release>
+    <release version="0.1.18" date="2026-10-02">
+      <description><p>Each suggested application has its own Install button. Web links offer to install Brave when no browser is installed, instead of opening in a text editor.</p></description>
+    </release>
+    <release version="0.1.17" date="2026-10-02">
+      <description><p>Describes rhYciv as the strategy game it is.</p></description>
+    </release>
+    <release version="0.1.16" date="2026-09-23">
+      <description><p>Suggests Voxa, a private voice assistant with local dictation and AI, in place of Voice2Text AI.</p></description>
+    </release>
+    <release version="0.1.15" date="2026-09-12">
+      <description><p>Replaces the "Opening SpacedBazaar" status once SpacedBazaar has launched, instead of leaving it on screen.</p></description>
+    </release>
+    <release version="0.1.14" date="2026-09-12">
+      <description><p>Removes the native Spaced Update action, reorganizes the suggested application list, and clarifies the SpacedBazaar action.</p></description>
+    </release>
+    <release version="0.1.13" date="2026-09-10">
+      <description><p>No longer installs the Spaced Update Flatpak alongside the copy Spaced Linux already ships, which left two identical Spaced Update entries in the menu.</p></description>
+    </release>
+    <release version="0.1.12" date="2026-09-08">
+      <description><p>Keeps Welcome open until application installation finishes and cleans up its installer process group on forced window destruction.</p></description>
+    </release>
+    <release version="0.1.11" date="2026-09-07">
+      <description><p>Adds direct Discord and Telegram community support links to setup and Help and Apps.</p></description>
+    </release>
+    <release version="0.1.10" date="2026-09-07">
+      <description>
+        <p>Installs SpacedBazaar on demand, configures its runtime source on fresh accounts, and opens Help and Apps directly from the desktop About shortcut.</p>
+      </description>
+    </release>
+    <release version="0.1.9" date="2026-08-27">
+      <description>
+        <p>Adds a clean, full-window AppStream screenshot, gives the SpacedBazaar shortcut its real market-stall icon, and uses the canonical silver Spaced emblem for the Welcome launcher.</p>
+      </description>
+    </release>
+    <release version="0.1.8" date="2026-08-27">
+      <description>
+        <p>Aligns the Suggested Applications heading with its application rows for a cleaner first-run layout.</p>
+      </description>
+    </release>
+    <release version="0.1.7" date="2026-08-27">
+      <description>
+        <p>Fixes every Flathub suggestion to use its published stable branch and moves SpacedBazaar into post-install delivery to keep the ISO lean.</p>
+      </description>
+    </release>
+    <release version="0.1.6" date="2026-08-27">
+      <description>
+        <p>Adds a Compiz desktop-effects quick start and clear first-snapshot and system-customization safety guidance.</p>
+      </description>
+    </release>
+    <release version="0.1.5" date="2026-08-27">
+      <description>
+        <p>Uses the renamed Cards With Cats application name and Flatpak ID.</p>
+      </description>
+    </release>
+    <release version="0.1.4" date="2026-08-27">
+      <description>
+        <p>Installs first-party applications by ID from the signed Spaced GitHub repository, adds a task-oriented Help &amp; Apps page with direct SpacedBazaar links, adds version and homepage details, and fixes the native application icon.</p>
+      </description>
+    </release>
+    <release version="0.1.3" date="2026-08-26"/>
+    <release version="0.1.2" date="2026-08-26"/>
+    <release version="0.1.1" date="2026-08-26"/>
+    <release version="0.1.0" date="2026-08-22"/>
+  </releases>
+</component>

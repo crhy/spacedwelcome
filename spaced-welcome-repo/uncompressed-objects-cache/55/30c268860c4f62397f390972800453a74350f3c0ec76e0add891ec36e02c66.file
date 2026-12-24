@@ -1,0 +1,9 @@
+#!/bin/sh
+export PYTHONPATH=/app/share/spacedwelcome/lib
+export SPACED_WELCOME_FLATPAK=/app/share/spacedwelcome/bin/spaced-host-flatpak
+# SPDX-License-Identifier: GPL-3.0-or-later
+export SPACED_WELCOME_NVIDIA_INSTALLER=/app/share/spacedwelcome/bin/spaced-host-nvidia-installer
+set -eu
+
+exec python3 -m spaced_welcome.ui "$@"
+

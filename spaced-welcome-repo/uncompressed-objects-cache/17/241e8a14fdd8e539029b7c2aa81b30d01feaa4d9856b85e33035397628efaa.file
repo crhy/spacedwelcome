@@ -1,0 +1,13 @@
+[Application]
+name=io.github.crhy.SpacedWelcome
+runtime=org.gnome.Platform/x86_64/50
+sdk=org.gnome.Sdk/x86_64/50
+command=spaced-welcome
+
+[Context]
+shared=ipc;network;
+sockets=fallback-x11;wayland;
+filesystems=xdg-data/flatpak;
+
+[Session Bus Policy]
+org.freedesktop.Flatpak=talk

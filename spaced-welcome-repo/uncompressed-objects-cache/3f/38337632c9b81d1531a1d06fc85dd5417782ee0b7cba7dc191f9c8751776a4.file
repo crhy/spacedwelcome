@@ -1,0 +1,49 @@
+{
+  "id" : "io.github.crhy.SpacedWelcome",
+  "runtime" : "org.gnome.Platform",
+  "runtime-version" : "50",
+  "runtime-commit" : "c82961acd1b26075a73bb98ccffcbee2f6d7ce52bbd0888bdf616b0b073e06a0",
+  "sdk" : "org.gnome.Sdk",
+  "sdk-commit" : "612defccb665c82ca47ea9b17f855317c8714fbfe6773f511bc1bcc3e97a21ab",
+  "command" : "spaced-welcome",
+  "modules" : [
+    {
+      "name" : "spaced-welcome",
+      "buildsystem" : "simple",
+      "sources" : [
+        {
+          "path" : "..",
+          "type" : "dir"
+        }
+      ],
+      "build-commands" : [
+        "install -Dm755 bin/spaced-welcome /app/bin/spaced-welcome",
+        "install -Dm755 bin/spaced-welcome-install /app/bin/spaced-welcome-install",
+        "mkdir -p /app/share/spacedwelcome/lib /app/share/spacedwelcome/bin /app/share/spacedwelcome/data",
+        "cp -r src/spaced_welcome /app/share/spacedwelcome/lib/",
+        "install -Dm644 data/catalog.json /app/share/spacedwelcome/data/catalog.json",
+        "install -Dm755 bin/spaced-welcome /app/share/spacedwelcome/bin/spaced-welcome",
+        "install -Dm755 bin/spaced-welcome-install /app/share/spacedwelcome/bin/spaced-welcome-install",
+        "install -Dm755 bin/spaced-host-flatpak /app/share/spacedwelcome/bin/spaced-host-flatpak",
+        "install -Dm755 bin/spaced-host-nvidia-installer /app/share/spacedwelcome/bin/spaced-host-nvidia-installer",
+        "install -Dm755 bin/spaced-nvidia-installer /app/bin/spaced-nvidia-installer",
+        "install -Dm644 data/spaced-welcome.desktop /app/share/applications/io.github.crhy.SpacedWelcome.desktop",
+        "install -Dm644 data/io.github.crhy.SpacedWelcome.metainfo.xml -t /app/share/metainfo/",
+        "install -Dm644 data/icons/hicolor/scalable/apps/io.github.crhy.SpacedBazaar.svg /app/share/icons/hicolor/scalable/apps/io.github.crhy.SpacedBazaar.svg",
+        "for size in 48 64 128 256 512; do install -Dm644 \"data/icons/hicolor/${size}x${size}/apps/io.github.crhy.SpacedWelcome.png\" \"/app/share/icons/hicolor/${size}x${size}/apps/io.github.crhy.SpacedWelcome.png\"; done",
+        "for f in /app/bin/spaced-welcome /app/bin/spaced-welcome-install /app/share/spacedwelcome/bin/spaced-welcome /app/share/spacedwelcome/bin/spaced-welcome-install; do sed -i '2i export PYTHONPATH=/app/share/spacedwelcome/lib' \"$f\"; sed -i '3i export SPACED_WELCOME_FLATPAK=/app/share/spacedwelcome/bin/spaced-host-flatpak' \"$f\"; done",
+        "for f in /app/bin/spaced-welcome /app/share/spacedwelcome/bin/spaced-welcome; do sed -i '5i export SPACED_WELCOME_NVIDIA_INSTALLER=/app/share/spacedwelcome/bin/spaced-host-nvidia-installer' \"$f\"; done"
+      ]
+    }
+  ],
+  "separate-locales" : false,
+  "finish-args" : [
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--share=network",
+    "--filesystem=xdg-data/flatpak",
+    "--talk-name=org.freedesktop.Flatpak"
+  ],
+  "source-date-epoch" : 1798146988
+}
