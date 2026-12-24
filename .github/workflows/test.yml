@@ -39,11 +39,18 @@ jobs:
   flatpak:
     runs-on: ubuntu-24.04
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50@sha256:1b74b57fa75e61b217e90072aec7ba7d618613fea982106cb3e813c002662162
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50@sha256:bdafe63f9ef39536acbf997f5d409fd17bb55805c9b4af2730ae85cdfe24d6f0
       options: --privileged
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Compute Flatpak cache key
+        shell: bash
+        run: |
+          runtime=$(grep -m1 'runtime-version:' flatpak/io.github.crhy.SpacedWelcome.yml | tr -d "' ")
+          hash=$(sha256sum flatpak/io.github.crhy.SpacedWelcome.yml | cut -c1-16)
+          echo "cache-key=flatpak-builder-${runtime}-${hash}" >> "$GITHUB_OUTPUT"
+        id: flatpak-cache
       - name: Build Flatpak repository
         uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3
         with:
@@ -52,7 +59,7 @@ jobs:
           repo-dir: spaced-welcome-repo
           build-bundle: false
           upload-artifact: false
-          cache-key: flatpak-builder-${{ github.sha }}
+          cache-key: ${{ steps.flatpak-cache.outputs.cache-key }}
       - name: Verify exported metadata and icon
         shell: bash
         run: |
