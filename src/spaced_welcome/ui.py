@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: LicenseRef-rhY-1.0 OR GPL-3.0-or-later
 """GTK 3 first-run interface for Spaced Welcome."""
 
 from __future__ import annotations

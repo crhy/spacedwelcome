@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: LicenseRef-rhY-1.0 OR GPL-3.0-or-later
 #
 # Launches the Spaced NVIDIA Driver Installer so the "NVIDIA Drivers"
 # welcome action works with both the native Debian package and the

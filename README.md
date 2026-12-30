@@ -100,5 +100,6 @@ every other suggestion remains available through its own Install button.
 
 ## License
 
-Copyright 2026 Spaced Linux Team. Licensed under the GNU General Public License,
-version 3 or (at your option) any later version. See `LICENSE`.
+Copyright 2026 rhY Thornton and contributors. Licensed under the rhY License
+1.0, with a fallback to the GNU General Public License version 3 or (at your
+option) any later version. See `LICENSE`.

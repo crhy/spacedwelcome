@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: LicenseRef-rhY-1.0 OR GPL-3.0-or-later
 #
 # Spawns the host Spaced NVIDIA Driver Installer. Inside the Welcome
 # Flatpak sandbox /usr/local is not visible, so the real tool --
