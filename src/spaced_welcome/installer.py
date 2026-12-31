@@ -334,4 +334,4 @@ class Installer:
                     self._run_capture([updater, "-q", str(applications)], timeout=30)
         menu_updater = shutil.which("xdg-desktop-menu")
         if menu_updater:
-            self._run_capture([menu_updater, "forceupdate", "--mode", "system"], timeout=30)
+            self._run_capture([menu_updater, "forceupdate", "--mode", "user"], timeout=30)
