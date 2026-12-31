@@ -140,10 +140,10 @@ class Installer:
         except KeyError as error:
             raise InstallError(f"Unsupported Flatpak source: {name}") from error
         remotes = self._run_capture(
-            [self.flatpak, "remotes", "--user", "--columns=name,url"], app=app
+            [self.flatpak, "remotes", "--system", "--columns=name,url"], app=app
         )
         if remotes.returncode != 0:
-            raise InstallError("Could not inspect this user's Flatpak remotes")
+            raise InstallError("Could not inspect the system Flatpak remotes")
         if remotes.returncode == 0:
             for line in remotes.output.splitlines():
                 remote_name, separator, remote_url = line.partition("\t")
@@ -162,7 +162,7 @@ class Installer:
             [
                 self.flatpak,
                 "remote-add",
-                "--user",
+                "--system",
                 "--if-not-exists",
                 name,
                 descriptor,
@@ -170,7 +170,9 @@ class Installer:
             app=app,
         )
         if result.returncode != 0:
-            raise InstallError(f"Could not configure {name} for this user")
+            raise InstallError(
+                f"Could not configure {name} system-wide; the system app sources are not set up"
+            )
 
     def _flatpak_info(self, app: App, user_only: bool = False) -> bool:
         command = [self.flatpak, "info"]
@@ -184,7 +186,7 @@ class Installer:
         command = [
             self.flatpak,
             "install",
-            "--user",
+            "--system",
             "--noninteractive",
             "-y",
             remote,
@@ -202,7 +204,7 @@ class Installer:
                 f"(attempt {attempt} of {self.max_attempts})",
             )
             result = self._run_stream(command, app=app)
-            if result.returncode == 0 and self._flatpak_info(app, user_only=True):
+            if result.returncode == 0 and self._flatpak_info(app):
                 return True
             if attempt < self.max_attempts:
                 self.emit(
@@ -253,7 +255,7 @@ class Installer:
                 )
                 return True
 
-            if self._flatpak_info(app):
+            if self._flatpak_info(app) or self._flatpak_info(app, user_only=True):
                 self.emit(
                     "app-skipped",
                     app,
@@ -322,11 +324,14 @@ class Installer:
         return True
 
     def refresh_menus(self) -> None:
+        system_applications = Path("/var/lib/flatpak/exports/share/applications")
         data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
-        applications = data_home / "flatpak/exports/share/applications"
+        user_applications = data_home / "flatpak/exports/share/applications"
         updater = shutil.which("update-desktop-database")
-        if updater and applications.is_dir():
-            self._run_capture([updater, "-q", str(applications)], timeout=30)
+        if updater:
+            for applications in (system_applications, user_applications):
+                if applications.is_dir():
+                    self._run_capture([updater, "-q", str(applications)], timeout=30)
         menu_updater = shutil.which("xdg-desktop-menu")
         if menu_updater:
-            self._run_capture([menu_updater, "forceupdate", "--mode", "user"], timeout=30)
+            self._run_capture([menu_updater, "forceupdate", "--mode", "system"], timeout=30)

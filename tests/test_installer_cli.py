@@ -93,7 +93,7 @@ class InstallerCliTests(unittest.TestCase):
                 raise SystemExit(0)
             if command == 'remote-add':
                 # remote-add has no --noninteractive option (unlike install).
-                supported = {'--user', '--if-not-exists'}
+                supported = {'--user', '--system', '--if-not-exists'}
                 for option in args[1:]:
                     if option.startswith('-') and option not in supported:
                         print('error: Unknown option ' + option)
@@ -109,11 +109,18 @@ class InstallerCliTests(unittest.TestCase):
                 pathlib.Path(os.environ['FAKE_MARKER']).touch()
                 raise SystemExit(0)
             if command == 'info':
-                installed = (
-                    os.environ.get('FAKE_ALREADY_INSTALLED') == '1'
-                    or os.environ.get('FAKE_PREINSTALLED') == '1'
-                    or pathlib.Path(os.environ['FAKE_MARKER']).exists()
-                )
+                user = '--user' in args
+                if user:
+                    installed = (
+                        os.environ.get('FAKE_USER_INSTALLED') == '1'
+                        or pathlib.Path(os.environ['FAKE_MARKER']).exists()
+                    )
+                else:
+                    installed = (
+                        os.environ.get('FAKE_ALREADY_INSTALLED') == '1'
+                        or os.environ.get('FAKE_PREINSTALLED') == '1'
+                        or pathlib.Path(os.environ['FAKE_MARKER']).exists()
+                    )
                 if os.environ.get('FAKE_WRONG_BRANCH') == '1' and not pathlib.Path(os.environ['FAKE_MARKER']).exists():
                     installed = 'master' not in args
                 raise SystemExit(0 if installed else 1)
@@ -238,6 +245,37 @@ class InstallerCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(any(command[0] == "install" for command in self.commands()))
         self.assertEqual(self.commands()[0][-2:], ["io.github.crhy.TestApp", "master"])
+
+    def test_install_and_remote_setup_use_system_installation(self):
+        result = self.run_cli("--install", "test-app", "--events")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        install = [command for command in self.commands() if command[0] == "install"][0]
+        self.assertIn("--system", install)
+        self.assertNotIn("--user", install)
+        remotes = [command for command in self.commands() if command[0] == "remotes"][0]
+        self.assertIn("--system", remotes)
+        self.assertNotIn("--user", remotes)
+
+    def test_app_in_user_installation_counts_as_installed_and_is_not_reinstalled(self):
+        result = self.run_cli(
+            "--install", "test-app", "--events", extra_env={"FAKE_USER_INSTALLED": "1"}
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([command[0] for command in self.commands()], ["info", "info"])
+        self.assertEqual(self.commands()[1][1], "--user")
+        self.assertFalse(any(command[0] == "install" for command in self.commands()))
+        self.assertTrue(any(event["event"] == "app-skipped" for event in self.events(result)))
+
+    def test_missing_system_remote_reports_system_sources_not_set_up(self):
+        result = self.run_cli(
+            "--install",
+            "test-app",
+            "--events",
+            extra_env={"FAKE_REMOTE_PRESENT": "0", "FAKE_REMOTE_ADD_FAILURE": "1"},
+        )
+        self.assertEqual(result.returncode, 1)
+        failures = [event for event in self.events(result) if event["event"] == "app-failure"]
+        self.assertIn("system app sources are not set up", failures[0]["message"])
 
     def test_remotes_read_failure_stops_install_without_mutating_remotes(self):
         result = self.run_cli(
