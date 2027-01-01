@@ -22,10 +22,10 @@ spec = importlib.util.spec_from_file_location(
 )
 ui = importlib.util.module_from_spec(spec)
 gtk = types.SimpleNamespace(Box=object, Window=object, main=MagicMock(), main_quit=MagicMock())
-glib = types.SimpleNamespace(idle_add=MagicMock())
+glib = MagicMock()
 gi = types.SimpleNamespace(require_version=lambda *_args: None)
 gio = types.SimpleNamespace(AppInfo=MagicMock())
-repository = types.SimpleNamespace(Gtk=gtk, GLib=glib, Gio=gio)
+repository = types.SimpleNamespace(Gdk=MagicMock(), Gtk=gtk, GLib=glib, Gio=gio)
 with patch.dict(sys.modules, {"gi": gi, "gi.repository": repository}):
     spec.loader.exec_module(ui)
 
@@ -202,8 +202,11 @@ class UiActionTests(unittest.TestCase):
 
     def test_help_page_cli_opens_help_and_apps(self):
         window = self.window()
-        with patch.object(ui, "WelcomeWindow", return_value=window):
+        with patch.object(ui, "WelcomeWindow", return_value=window), patch.object(
+            ui, "Gtk", MagicMock()
+        ) as gtk:
             self.assertEqual(ui.main(["--page", "help"]), 0)
+        gtk.Window.set_default_icon_name.assert_called_once_with("io.github.crhy.SpacedWelcome")
         window.pages.set_visible_child_name.assert_called_once_with("help")
 
     def test_busy_close_keeps_installer_running(self):
