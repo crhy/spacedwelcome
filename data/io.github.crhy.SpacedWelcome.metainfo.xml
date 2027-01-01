@@ -24,6 +24,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.26" date="2027-01-01">
+      <description><p>The window has the colours of your theme, and its own icon in docks.</p></description>
+    </release>
     <release version="0.1.25" date="2026-12-30">
       <description><p>Apps install for everyone on the computer, so every account sees them. Administrators are not asked for a password; other users are asked for an administrator's. Apps someone already installed just for themselves still count as installed.</p></description>
     </release>

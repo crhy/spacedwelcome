@@ -15,8 +15,9 @@ from typing import Any
 
 import gi
 
+gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from .about import COMMUNITY_LINKS, HELP_URL, HOMEPAGE_LABEL, HOMEPAGE_URL, display_version
 from .catalog import App, CatalogError, load_catalog
@@ -29,46 +30,60 @@ from .session import REBOOT_MESSAGE, is_live_session
 OFFLINE_EXIT = 3
 
 
+# Every colour comes from the desktop theme: text only on the surface it belongs to.
 CSS = b"""
+@define-color welcome_card mix(@theme_bg_color, @theme_fg_color, 0.06);
+@define-color welcome_line mix(@theme_bg_color, @theme_fg_color, 0.25);
+@define-color welcome_quiet mix(@theme_fg_color, @theme_bg_color, 0.15);
 window.spaced-welcome, window.spaced-welcome .app-surface {
-  background-color: #17191c;
-  color: #f4f4f4;
+  background-color: @theme_bg_color;
+  color: @theme_fg_color;
 }
-.hero-title { font-size: 28px; font-weight: 700; color: #f4f4f4; }
-.hero-subtitle { font-size: 14px; color: #b8bbc2; }
+.hero-title { font-size: 28px; font-weight: 700; color: @theme_fg_color; }
+.hero-subtitle { font-size: 14px; color: @welcome_quiet; }
 .choice-card {
   background-image: none;
-  background-color: #1f2329;
-  border: 1px solid #3a3f47;
+  background-color: @welcome_card;
+  border: 1px solid @welcome_line;
   border-radius: 10px;
   padding: 13px 16px;
-  color: #f4f4f4;
+  color: @theme_fg_color;
   box-shadow: none;
 }
-.choice-card:hover { background-color: #262b33; border-color: #6e9de8; }
-.choice-card:active { background-color: #171a1f; border-color: #4f6bb0; }
-.choice-card.recommended-choice {
-  background-color: #23334a;
-  border: 2px solid #6e9de8;
+.choice-card:hover {
+  background-color: mix(@theme_bg_color, @theme_fg_color, 0.11);
+  border-color: @theme_selected_bg_color;
 }
-.choice-card.recommended-choice:hover { background-color: #2a405e; }
-.choice-title { font-size: 16px; font-weight: 700; color: #f4f4f4; }
-.choice-detail, .app-detail { font-size: 11px; color: #b8bbc2; }
-.choice-icon, .source-label { color: #6e9de8; }
-.app-row { padding: 8px 10px; border-bottom: 1px solid #30343b; }
-.app-name { font-weight: 700; color: #f4f4f4; }
-.app-status { font-size: 11px; color: #c6c9cf; }
+.choice-card:active { background-color: mix(@theme_bg_color, @theme_fg_color, 0.16); }
+.choice-card.recommended-choice {
+  background-color: mix(@theme_bg_color, @theme_selected_bg_color, 0.14);
+  border: 2px solid @theme_selected_bg_color;
+}
+.choice-card.recommended-choice:hover {
+  background-color: mix(@theme_bg_color, @theme_selected_bg_color, 0.22);
+}
+.choice-title { font-size: 16px; font-weight: 700; color: @theme_fg_color; }
+.choice-detail { font-size: 11px; color: @welcome_quiet; }
+.choice-icon { color: @theme_fg_color; }
+.app-list { background-color: @theme_base_color; }
+.app-row { padding: 8px 10px; border-bottom: 1px solid alpha(@theme_text_color, 0.15); }
+.app-name { font-weight: 700; color: @theme_text_color; }
+.app-detail, .app-status {
+  font-size: 11px;
+  color: mix(@theme_text_color, @theme_base_color, 0.15);
+}
+.source-label { color: @theme_text_color; }
 .app-install { padding: 2px 12px; }
-.status { font-size: 12px; color: #c6c9cf; }
-.warning { font-size: 15px; font-weight: 700; color: #d9574f; }
+.status { font-size: 12px; color: @welcome_quiet; }
+.warning { font-size: 15px; font-weight: 700; color: mix(#d9574f, @theme_fg_color, 0.35); }
 .help-row {
-  background-color: #1f2329;
-  border: 1px solid #30343b;
+  background-color: @welcome_card;
+  border: 1px solid @welcome_line;
   border-radius: 8px;
   padding: 10px 12px;
 }
-.help-goal { font-size: 14px; font-weight: 700; color: #f4f4f4; }
-textview, textview text { background-color: #111316; color: #d9dce2; }
+.help-goal { font-size: 14px; font-weight: 700; color: @theme_fg_color; }
+textview, textview text { background-color: @theme_base_color; color: @theme_text_color; }
 """
 
 WARNING_TEXT = (
@@ -253,6 +268,7 @@ class WelcomeWindow(Gtk.Window):
         app_scroll.set_min_content_height(230)
         app_scroll.set_shadow_type(Gtk.ShadowType.IN)
         app_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        app_box.get_style_context().add_class("app-list")
         for app in self.catalog.suggested():
             row = AppRow(app, self._open_or_install)
             row.set_installed(self._flatpak_installed(app.app_id))
@@ -931,6 +947,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--page", choices=("setup", "help"), default="setup",
                         help="open the setup or Help & Apps page")
     args = parser.parse_args(argv)
+    # Else the window calls itself "ui.py" and docks show a question mark for it.
+    GLib.set_prgname("spaced-welcome")
+    Gdk.set_program_class("spaced-welcome")
+    Gtk.Window.set_default_icon_name("io.github.crhy.SpacedWelcome")
     # Autostart in the live installer session stays silent (as before 0.1.23): someone trying Spaced from a USB must
     # not be greeted by a warning. Only a manual launch explains why apps cannot be installed there.
     if args.first_run and _is_live_session():

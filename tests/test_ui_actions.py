@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 import importlib.util
 from pathlib import Path
 import sys
@@ -239,6 +240,11 @@ class UiActionTests(unittest.TestCase):
         self.assertIn(b".choice-card.recommended-choice", ui.CSS)
         source = (Path(__file__).parents[1] / "src/spaced_welcome/ui.py").read_text()
         self.assertIn('add_class("recommended-choice")', source)
+
+    def test_colours_come_from_the_theme(self):
+        # Fixed light text on the surfaces of a light theme could not be read.
+        colours = set(re.findall(rb"#[0-9a-fA-F]{3,8}\b", ui.CSS))
+        self.assertEqual({b"#d9574f"}, colours)  # the red of the warning, mixed with the theme's text
 
     def test_warning_text_is_exact(self):
         source = (Path(__file__).parents[1] / "src/spaced_welcome/ui.py").read_text()

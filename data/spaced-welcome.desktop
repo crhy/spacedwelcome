@@ -9,3 +9,4 @@ Icon=io.github.crhy.SpacedWelcome
 Terminal=false
 Categories=System;
 StartupNotify=true
+StartupWMClass=spaced-welcome
